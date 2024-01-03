@@ -109,6 +109,35 @@ Note:
 
 [Linux input event code list]: https://github.com/torvalds/linux/blob/bb7c241fae6228e89c0286ffd6f249b3b0dea225/include/uapi/linux/input-event-codes.h#L355
 
+### Example: How to enable scrolling while holding down a mouse button
+
+This kind of scrolling was possible in X11 with:
+```
+xinput set-prop DEVICE_ID_HERE "libinput Scroll Method Enabled" 0, 0, 1 
+xinput set-prop DEVICE_ID_HERE "libinput Button Scrolling Button" 2 
+```
+
+First, find out what is the button number:
+```
+sudo evtest
+[.. list of input devices ...]
+Select the device event number [0-X]:  -> select your mouse/trackball/touchpad device here
+[now push the button you want to be held down while scrolling]
+Event: time 1704277941.044979, -------------- SYN_REPORT ------------
+Event: time 1704277941.165009, type 4 (EV_MSC), code 4 (MSC_SCAN), value ff000002
+Event: time 1704277941.165009, type 1 (EV_KEY), code 275 (BTN_SIDE), value 0
+```
+
+The code you are looking for is in this case 275. You can now write the configuration file:
+```
+override-compositor=enabled
+scroll-method=on-button-down
+scroll-button=275
+scroll-button-lock=disabled
+```
+
+Put it in `/etc/libinput.conf` and restart your Wayland compositor.
+
 ## How to uninstall
 
 ```
