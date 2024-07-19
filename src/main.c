@@ -41,6 +41,12 @@ static struct keyfile_pair keyfile_get_pair(FILE *file) {
             return pair;
         }
 
+        // If the line starts with `#`, treat as a comment and skip line
+        if (line[0] == '#') {
+            print("Ignoring line '%s'", line);
+            continue;
+        }
+
         delim = strchr(line, '=');
     } while (delim == NULL);
 
